@@ -26,6 +26,12 @@ Danach http://localhost:4100 öffnen. Die Seite ist nur auf diesem Rechner errei
 
 `.env.example` nach `.env` kopieren und `ANTHROPIC_API_KEY` eintragen. Ohne Schlüssel hakst du die KI-Schritte von Hand ab.
 
+Vor dem ersten echten Dokument den Probelauf mit erfundenen Unterlagen starten. Er vergleicht das Ergebnis mit den bekannten Werten:
+
+```bash
+npm run ki:probe
+```
+
 - Ein Dokument geht erst an die KI, wenn du es **einzeln freigibst**. Darin können Namen und Schulden Dritter stehen. Ob du das darfst und ob der Vertrag zur Auftragsverarbeitung passt, kläre vor dem ersten echten Dokument.
 - Jeder KI-Aufruf kostet Geld auf deinem API-Konto. Lege dort ein Monatslimit fest.
 

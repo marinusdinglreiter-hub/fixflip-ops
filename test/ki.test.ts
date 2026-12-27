@@ -10,6 +10,7 @@ import { pruefeLeser } from '../src/ki/leser.ts';
 import { fakten, offeneLesungen, waehleLesung } from '../src/kern/fakten.ts';
 import { dokumente } from '../src/kern/dokumente.ts';
 import { Probe, PROTOKOLL, WERTE } from './hilfe.ts';
+import { probe } from './ki-probe.ts';
 
 type Antworter = (f: Frage<unknown>, n: number) => unknown;
 /** Attrappe: je Rolle eine Funktion, die die Antwort liefert. Merkt sich jede Frage. */
@@ -194,4 +195,17 @@ test('Anthropic-Anbindung: Anfrageform, Antwort, Abbruch (gegen einen lokalen Na
     assert.equal(kiAusUmgebung({}), null);
     assert.throws(() => kiAusUmgebung({ ANTHROPIC_API_KEY: 'x', MODELL_LESER: 'a', MODELL_ZWEITLESER: 'a' }), /verschieden/);
   } finally { if (alt === undefined) delete process.env.ANTHROPIC_BASE_URL; else process.env.ANTHROPIC_BASE_URL = alt; s.close(); }
+});
+
+test('Probelauf erkennt richtige und falsche Leser', async () => {
+  const da = { ruecklage: { wert: '62.500', seite: 1, zitat: 'Bestand der Erhaltungsruecklage: 62.500 Euro' }, hausgeld: { wert: '280', seite: 1, zitat: 'Hausgeld gesamt monatlich: 280,00 Euro' }, hausgeld_nicht_umlage: { wert: '90', seite: 1, zitat: 'davon nicht umlagefaehig: 90,00 Euro' } };
+  const plan = (f: Frage<unknown>) => f.text.includes('Wirtschaftsplan');
+  const ki = (x: object) => new Attrappe({
+    leser: (f, n) => (plan(f) ? { fakten: antworte(f, { ...da, ...x }), auffaelligkeiten: [], anweisung_an_ki: false } : gut(f, n)),
+    zweitleser: (f, n) => (plan(f) ? { antworten: antworte(f, { ...da, ...x }) } : zweit(f, n)), delegierer: () => ({ auftrag: 'x' }),
+    council: (f) => (f.system.includes('Vorsitz') ? vorsitz(1000) : stimme('S-rechnen')), pruefer: (f) => pruefliste(f), ueberwacher: () => ({ urteil: 'weiter', grund: '' }),
+  });
+  const r = await probe(ki({}));
+  assert.ok(r.ok, r.zeilen.join('\n'));
+  assert.equal((await probe(ki({ hausgeld: { wert: '90', seite: 1, zitat: 'davon nicht umlagefaehig: 90,00 Euro' } }))).ok, false);
 });
