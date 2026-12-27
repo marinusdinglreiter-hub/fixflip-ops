@@ -50,6 +50,7 @@ Danach http://localhost:4100 öffnen. Die Seite ist nur auf diesem Rechner errei
 ## Abweichungen vom Plan
 
 - **Kein pg-boss und kein XState.** Der Ablauf ist eine Liste von Schritten mit Voraussetzungen. Entscheidend ist, dass eine geänderte Zahl alles danach ungültig macht. Das leisten hier rund 200 eigene Zeilen einfacher.
+- **Fahrplan-Version:** Jedes Projekt merkt sich, mit welcher Fassung es angelegt wurde. Eine neue Fassung gilt aber sofort für alle laufenden Projekte, deren Schritte dann neu rechnen. Stabile alte Fassungen je Projekt kommen, sobald es mehrere Projekte gibt.
 - **Schnelles Erstgebot** vor der vollen Prüfung, damit du nicht zu langsam bist. Es ist unverbindlich, bindend ist erst der Notarvertrag.
 - **Postgres ohne Installation** (PGlite). Mit `DATABASE_URL` läuft alles auf einem echten Server.
 
